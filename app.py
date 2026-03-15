@@ -11,7 +11,23 @@ app.config["SECRET_KEY"] = "my_secret_key_123"
 def get_db():
     return psycopg2.connect(os.environ.get("DATABASE_URL"))
 
+def create_tables():
+    db = get_db()
+    cur = db.cursor()
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(100) UNIQUE NOT NULL,
+            blood_group VARCHAR(10),
+            password TEXT NOT NULL
+        );
+    """)
+
+    db.commit()
+    db.close()
+with app.app_context():
+    create_tables()
 @app.route("/p")
 def home():
     return "server is fullspeed running"
@@ -84,7 +100,6 @@ def login():
     )
 
     return jsonify(token=token, name=name), 200
-
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
